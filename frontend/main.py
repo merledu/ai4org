@@ -1,4 +1,5 @@
 import base64
+import hmac
 import json
 import os
 import subprocess
@@ -12,6 +13,15 @@ here = os.path.dirname(os.path.abspath(__file__))  # frontend/
 project_root = os.path.abspath(os.path.join(here, ".."))  # ai4org/
 sys.path.append(project_root)
 
+# Load a local .env so settings such as ADMIN_PIN take effect
+# (no-op if python-dotenv isn't installed).
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv(os.path.join(project_root, ".env"))
+except ImportError:
+    pass
+
 # === Import your inference logic ===
 from hallucination_reduction.inference import (  # noqa: E402
     build_embeddings,
@@ -24,6 +34,17 @@ from hallucination_reduction.inference import (  # noqa: E402
 # User login history file
 USER_HISTORY_FILE = os.path.join(here, "user_history.json")
 CORPUS_FILE = os.path.join(project_root, "data", "processed", "corpus.txt")
+
+
+def is_valid_admin_pin(admin_pin):
+    """Check admin_pin against the ADMIN_PIN environment variable.
+
+    Access is denied when ADMIN_PIN is not set or empty.
+    """
+    expected_pin = os.environ.get("ADMIN_PIN", "")
+    if not expected_pin or not isinstance(admin_pin, str):
+        return False
+    return hmac.compare_digest(admin_pin.encode(), expected_pin.encode())
 
 
 class Api:
@@ -95,7 +116,7 @@ class Api:
 
     def get_user_history(self, admin_pin):
         """Get user login history (admin only)"""
-        if admin_pin != "9999":
+        if not is_valid_admin_pin(admin_pin):
             return {"status": "error", "message": "Unauthorized access"}
 
         return {
@@ -106,7 +127,7 @@ class Api:
 
     def get_user_stats(self, admin_pin):
         """Get user statistics (admin only)"""
-        if admin_pin != "9999":
+        if not is_valid_admin_pin(admin_pin):
             return {"status": "error", "message": "Unauthorized access"}
 
         stats = {
