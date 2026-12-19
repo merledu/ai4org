@@ -130,17 +130,19 @@ def evaluate_old_vs_new_generator(
             {"question": qa.question, "gold": qa.answer, "old": old_out, "new": new_out}
         )
 
-    old_summary = {
-        "exact_match_rate": old_metrics["exact"] / old_metrics["total"],
-        "avg_f1": old_metrics["f1_sum"] / old_metrics["total"],
-        "hallucination_rate": old_metrics["hallucinated"] / old_metrics["total"],
+    return rows, _summarize(old_metrics), _summarize(new_metrics)
+
+
+def _summarize(metrics):
+    # With no QA pairs there is nothing to average, so report zero rates.
+    total = metrics["total"]
+    if total == 0:
+        return {"exact_match_rate": 0.0, "avg_f1": 0.0, "hallucination_rate": 0.0}
+    return {
+        "exact_match_rate": metrics["exact"] / total,
+        "avg_f1": metrics["f1_sum"] / total,
+        "hallucination_rate": metrics["hallucinated"] / total,
     }
-    new_summary = {
-        "exact_match_rate": new_metrics["exact"] / new_metrics["total"],
-        "avg_f1": new_metrics["f1_sum"] / new_metrics["total"],
-        "hallucination_rate": new_metrics["hallucinated"] / new_metrics["total"],
-    }
-    return rows, old_summary, new_summary
 
 
 def evaluate_classifier(cls, tokenizer, texts, labels, device=DEVICE):

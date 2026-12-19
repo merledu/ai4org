@@ -506,6 +506,28 @@ class TestEvaluateOldVsNewGenerator:
                     assert 0.0 <= summary["avg_f1"] <= 1.0
                     assert 0.0 <= summary["hallucination_rate"] <= 1.0
 
+    def test_empty_qa_pairs_returns_zero_rates(
+        self, mock_generators, mock_tokenizer, mock_retriever, mock_fact_disc_and_tok
+    ):
+        """Test that an empty qa_pairs list gives zero rates instead of crashing."""
+        old_gen, new_gen = mock_generators
+        fact_disc, fact_tok = mock_fact_disc_and_tok
+
+        rows, old_summary, new_summary = evaluate_old_vs_new_generator(
+            old_gen,
+            new_gen,
+            mock_tokenizer,
+            mock_retriever,
+            [],
+            fact_disc,
+            fact_tok,
+        )
+
+        assert rows == []
+        expected = {"exact_match_rate": 0.0, "avg_f1": 0.0, "hallucination_rate": 0.0}
+        assert old_summary == expected
+        assert new_summary == expected
+
 
 class TestEvaluateClassifier:
     """Test suite for evaluate_classifier function (from evaluation)."""
