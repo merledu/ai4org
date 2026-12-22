@@ -1,6 +1,8 @@
 import json
 from unittest.mock import mock_open, patch
 
+import pytest
+
 from hallucination_reduction.data_utils import QAPair, build_corpus_and_qa
 
 
@@ -265,12 +267,18 @@ class TestBuildCorpusAndQA:
                 m.assert_any_call("data/processed/corpus.txt", "r", encoding="utf-8")
 
     def test_empty_corpus_file(self):
-        """Handle empty corpus file gracefully."""
-        with patch("builtins.open", mock_open(read_data="")):
-            with patch("os.path.exists", return_value=False):
-                passages, qa_pairs = build_corpus_and_qa()
-                assert passages == []
-                assert qa_pairs == []
+        """An empty or blank corpus should stop with a clear error."""
+        for corpus_data in ["", "\n  \n"]:
+            with patch("builtins.open", mock_open(read_data=corpus_data)):
+                with patch("os.path.exists", return_value=False):
+                    with pytest.raises(ValueError, match="corpus.txt is empty"):
+                        build_corpus_and_qa()
+
+    def test_missing_corpus_file(self, tmp_path, monkeypatch):
+        """A missing corpus should say which file is needed and how to get it."""
+        monkeypatch.chdir(tmp_path)
+        with pytest.raises(FileNotFoundError, match="one passage per line"):
+            build_corpus_and_qa()
 
     def test_multiple_base_qa_all_augmented(self):
         """Multiple base QA pairs should all be augmented."""

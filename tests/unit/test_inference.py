@@ -59,6 +59,15 @@ class TestLoadCorpus(unittest.TestCase):
 
         self.assertIn("Corpus file not found", str(context.exception))
 
+    @patch("builtins.open", new_callable=mock_open, read_data="\n  \n")
+    @patch("os.path.exists", return_value=True)
+    def test_load_corpus_empty_file(self, mock_exists, mock_file):
+        """Test error when corpus file has no text"""
+        with self.assertRaises(ValueError) as context:
+            load_corpus("empty.txt")
+
+        self.assertIn("Corpus file is empty", str(context.exception))
+
 
 class TestBuildEmbeddings(unittest.TestCase):
 

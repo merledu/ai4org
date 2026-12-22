@@ -176,7 +176,7 @@ python -m hallucination_reduction.main
 ```
 
 **What happens during training:**
-1. Loads corpus and Q&A pairs from `data/processed/`
+1. Loads the corpus from `data/processed/corpus.txt` (one passage per line, must not be empty) and Q&A pairs from `data/qa/qa.json`
 2. Trains three discriminators (factuality, style, safety)
 3. Performs supervised fine-tuning on Q&A pairs
 4. Runs reinforcement learning with discriminator feedback

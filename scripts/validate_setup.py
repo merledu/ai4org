@@ -116,7 +116,10 @@ def check_data_files():
         exists = full_path.exists()
         size = full_path.stat().st_size if exists else 0
 
-        if exists:
+        if exists and size == 0:
+            print_check(False, f"{description}: {full_path} is EMPTY")
+            all_passed = False
+        elif exists:
             print_check(True, f"{description}: {full_path} ({size:,} bytes)")
         else:
             print_check(False, f"{description}: {full_path} NOT FOUND")
