@@ -19,6 +19,10 @@ def load_corpus(corpus_path=CORPUS_PATH):
 
     with open(corpus_path, "r", encoding="utf-8") as f:
         docs = [line.strip() for line in f if line.strip()]
+    if not docs:
+        raise ValueError(
+            f"Corpus file is empty: {corpus_path}. Add your text, one passage per line."
+        )
     print(f"Loaded {len(docs)} documents from corpus.")
     return docs
 

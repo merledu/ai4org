@@ -11,9 +11,23 @@ class QAPair:
     supporting_passages: List[str]
 
 
+CORPUS_HELP = (
+    "Run from the project root and add your text to the file, one passage per line. "
+    "To restore the sample corpus: git checkout -- data/processed/corpus.txt"
+)
+
+
 def build_corpus_and_qa():
-    with open("data/processed/corpus.txt", "r", encoding="utf-8") as f:
-        passages = [line.strip() for line in f if line.strip()]
+    corpus_path = "data/processed/corpus.txt"
+    try:
+        with open(corpus_path, "r", encoding="utf-8") as f:
+            passages = [line.strip() for line in f if line.strip()]
+    except FileNotFoundError as e:
+        raise FileNotFoundError(
+            f"Corpus file {corpus_path} not found. {CORPUS_HELP}"
+        ) from e
+    if not passages:
+        raise ValueError(f"Corpus file {corpus_path} is empty. {CORPUS_HELP}")
 
     qa_path = "data/qa/qa.json"
     raw_qas: List[dict] = []
